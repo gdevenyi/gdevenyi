@@ -1,0 +1,31 @@
+name: Auto-watch repositories
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly at minute 17
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: Watch every repository, not only those created in the last day
+        type: boolean
+        default: false
+      dry-run:
+        description: Show what would be watched without making changes
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-watch repositories
+        uses: Jubstaaa/auto-watch@v1
+        with:
+          token: ${{ secrets.AUTO_WATCH_TOKEN }}
+          include-orgs: true
+          backfill: ${{ inputs.backfill || false }}
+          dry-run: ${{ inputs.dry-run || false }}
