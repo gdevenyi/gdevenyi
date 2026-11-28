@@ -1,0 +1,21 @@
+name: Delete auto-watch logs
+
+on:
+  workflow_run:
+    workflows:
+      - Auto-watch repositories
+    types:
+      - completed
+
+permissions:
+  actions: write
+
+jobs:
+  delete-logs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete workflow run logs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/logs"
